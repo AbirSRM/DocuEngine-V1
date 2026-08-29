@@ -45,7 +45,7 @@ function App() {
       formData.append('language', language)
 
       // Step 1: Start process
-      const processRes = await fetch('http://localhost:8000/api/v1/documents/process', {
+      const processRes = await fetch('/api/v1/documents/process', {
         method: 'POST',
         body: formData,
       })
@@ -57,7 +57,7 @@ function App() {
       // Step 2: Poll for completion
       const pollInterval = setInterval(async () => {
         try {
-          const statusRes = await fetch(`http://localhost:8000/api/v1/documents/${task_id}`)
+          const statusRes = await fetch(`/api/v1/documents/${task_id}`)
           const statusData = await statusRes.json()
           
           if (statusData.status === 'SUCCESS') {
