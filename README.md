@@ -1,33 +1,155 @@
-# DocuEngine V-1
-A production-grade, enterprise-ready Document AI & Information Extraction Engine microservice.
+<div align="center">
+  <h1>🚀 DocuEngine V-1</h1>
+  <p><strong>A high-performance, lightweight Document AI & Information Extraction microservice designed for low-end hardware.</strong></p>
+</div>
 
-## Architecture
-- **Frontend**: React + Vite (Glassmorphism UI)
-- **API Gateway**: FastAPI
-- **Queue/Broker**: Celery + Redis
-- **Storage**: MinIO (S3 compatible)
-- **ML Engine**: Gemini 1.5 API (Cloud-based extraction and dynamic translation)
-- **Validation**: Pydantic
+<hr>
 
-## Quickstart
+## 📖 Overview
 
-### Prerequisites
-1. Docker and Docker Compose (for Redis and MinIO)
-2. Node.js and npm (for the frontend)
-3. Python 3.10+ (for the backend)
+**DocuEngine V-1** is a production-grade invoice extraction pipeline. It offloads heavy OCR and NLP tasks to the cloud (using the **Google Gemini API**), allowing you to process multi-lingual invoices (PDF, PNG, JPG) on low-end machines (like an i3 or Ryzen 3) with minimal RAM usage.
 
-### Setup & Run
-1. Ensure your `.env` file has your `GEMINI_API_KEY`. (Copy from `.env.example` if needed).
-2. Install Python dependencies:
-   ```bash
-   python requirements.py
-   ```
-3. Boot the full application stack (Redis, MinIO, FastAPI, Celery, and React):
-   ```bash
-   ./run.sh
-   ```
+The engine features a gorgeous React-based glassmorphism UI, a robust FastAPI asynchronous backend, and a Celery worker queue to ensure background processing is scalable and non-blocking. 
 
-### Endpoints
-- `POST /api/v1/documents/process`: Upload a PDF/PNG/JPEG. Returns a `task_id`.
-- `GET /api/v1/documents/{task_id}`: Poll for processing status. Returns extracted JSON.
-- `GET /api/v1/health`: Liveness check for Redis, MinIO, and API.
+### ✨ Key Features
+- **Zero Local ML Dependencies:** Uses the Gemini API for extraction, meaning no massive PyTorch models or GPU requirements.
+- **Multi-Lingual Translation:** Dynamically translates extracted Japanese (and other) invoice data into English, Hindi, Spanish, French, or German.
+- **Structured Output:** Strictly validates AI output using **Pydantic** to guarantee clean, structured JSON.
+- **CSV & JSON Exports:** Instantly download extracted line items and totals as a CSV for Excel or JSON for developers.
+- **Enterprise Architecture:** Uses Celery for asynchronous background processing, Redis as a message broker, and MinIO for S3-compatible document storage.
+
+---
+
+## 🛠️ Architecture & Tech Stack
+
+- **Frontend:** React + Vite, TypeScript, Vanilla CSS (Glassmorphism)
+- **API Gateway:** FastAPI (Python 3.10+)
+- **Task Broker:** Celery + Redis
+- **Storage:** MinIO (Dockerized S3-compatible storage)
+- **AI Engine:** Google Gemini (`google-genai` SDK)
+
+---
+
+## 💻 Local Setup & Deployment Guide
+
+This guide will help you set up the entire stack locally. Because of its lightweight design, this runs perfectly on low-end laptops and servers.
+
+### 1. Prerequisites
+Ensure you have the following installed on your target machine:
+- **Python 3.10+**
+- **Node.js & npm**
+- **Docker & Docker Compose** (required for MinIO storage)
+- **Redis Server** (runs natively as the Celery message broker)
+  - *Ubuntu/Debian:* `sudo apt install redis-server`
+  - *Mac:* `brew install redis`
+
+### 2. Clone the Repository
+```bash
+git clone https://github.com/AbirSRM/DocuEngine-V1.git
+cd DocuEngine-V1
+```
+
+### 3. Environment Configuration
+Copy the example environment file and add your Google Gemini API key.
+```bash
+cp .env.example .env
+```
+Open `.env` in your favorite editor and paste your API key:
+```env
+GEMINI_API_KEY="your_api_key_here"
+```
+
+### 4. Install Dependencies
+We use a custom setup script to create your Python virtual environment and install all backend packages.
+
+**Backend:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python requirements.py
+```
+
+**Frontend:**
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+### 5. Start the Engine (One-Click Run)
+We have provided a unified shell script that will spin up the MinIO Docker container, automatically create the required S3 storage buckets, start the FastAPI server, boot the Celery workers, and launch the React frontend.
+
+```bash
+# Make sure your virtual environment is activated!
+source .venv/bin/activate
+
+# Launch the entire stack
+./run.sh
+```
+
+**What this script does:**
+1. Starts **MinIO** via `deploy/docker-compose.yml`.
+2. Connects to MinIO and creates the `documents` bucket.
+3. Starts the **FastAPI** backend (`http://localhost:8000`).
+4. Starts the **Celery** worker to listen for extraction tasks.
+5. Starts the **React Frontend** (`http://localhost:5173`).
+
+---
+
+## 🎮 How to Use the App
+
+1. Open your browser and navigate to `http://localhost:5173`.
+2. You will see the **DocuEngine Control Panel**.
+3. Select your desired **Extraction Language** from the dropdown (e.g., English, Japanese, French).
+4. Drag and drop your invoice (`.pdf`, `.png`, or `.jpg`) into the upload zone.
+5. Click **Extract Data**.
+6. Wait for the AI to process the document. Once completed, a results panel will appear.
+7. You can view the extracted **Vendor Name, Totals, and Line Items** in a human-readable table.
+8. Click **📊 Download CSV** to export the data for Excel, or **📥 Download JSON** for raw system data.
+
+---
+
+## 📡 API Reference
+
+If you want to integrate DocuEngine into your own software, you can use the REST API directly.
+
+### 1. Process Document
+Upload a file to start an extraction task.
+- **Endpoint:** `POST /api/v1/documents/process`
+- **Body:** `multipart/form-data` (file and language)
+- **Response:**
+  ```json
+  {
+    "task_id": "b9658951-6c52-4bd5-b854-165ff11657e8",
+    "status": "PROCESSING"
+  }
+  ```
+
+### 2. Poll Task Status
+Check if the AI has finished extracting data.
+- **Endpoint:** `GET /api/v1/documents/{task_id}`
+- **Response (When Done):**
+  ```json
+  {
+    "task_id": "b9658951-6c52-4bd5-b854-165ff11657e8",
+    "status": "SUCCESS",
+    "result": {
+      "vendor_name": "Trip.com",
+      "total_amount": 30477.2,
+      "line_items": [...]
+    }
+  }
+  ```
+
+### 3. Health Check
+Verify that Redis, MinIO, and FastAPI are running correctly.
+- **Endpoint:** `GET /api/v1/health`
+
+---
+
+## 🤝 Contributing
+Pull requests are welcome! If you find any issues with Pydantic validation or PDF rendering, please open an issue first to discuss what you would like to change.
+
+<div align="center">
+  <i>Built with ❤️ for rapid, low-end hardware deployment.</i>
+</div>
