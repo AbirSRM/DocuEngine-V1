@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docuengine"
+version = "1.0.0"
+description = "A production-grade Japanese Document AI & Information Extraction Engine microservice"
+authors = [
+    { name = "DocuEngine Team", email = "engineering@docuengine.local" }
+]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "celery>=5.3.6",
+    "redis>=5.0.1",
+    "boto3>=1.34.0",
+    "structlog>=24.1.0",
+    "prometheus-client>=0.19.0",
+    "pydantic>=2.5.3",
+    "pydantic-settings>=2.1.0",
+    "python-multipart>=0.0.6",
+    "pytest>=8.0.0",
+    "PyMuPDF>=1.23.0",
+    "Pillow>=10.2.0",
+    "google-genai>=1.0.0",
+    "starlette-exporter>=0.21.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
