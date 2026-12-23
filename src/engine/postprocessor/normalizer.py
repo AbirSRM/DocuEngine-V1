@@ -41,13 +41,15 @@ class JapaneseNormalizer:
             if era in ["令和", "R"]: base_year = 2018
             elif era in ["平成", "H"]: base_year = 1988
             elif era in ["昭和", "S"]: base_year = 1925
+            elif era in ["大正", "T"]: base_year = 1911
+            elif era in ["明治", "M"]: base_year = 1867
             
             if base_year > 0:
                 gregorian_year = base_year + year_offset
                 return f"{gregorian_year:04d}-{month:02d}-{day:02d}"
         
-        # If it's already YYYY/MM/DD or similar
-        iso_match = re.search(r'(\d{4})[/\.-](\d{1,2})[/\.-](\d{1,2})', date_str)
+        # Gregorian dates: 2023年10月1日, 2023/10/1, 2023-10-01, 2023.10.1
+        iso_match = re.search(r'(\d{4})\s*[年/\.-]\s*(\d{1,2})\s*[月/\.-]\s*(\d{1,2})', date_str)
         if iso_match:
             return f"{int(iso_match.group(1)):04d}-{int(iso_match.group(2)):02d}-{int(iso_match.group(3)):02d}"
 

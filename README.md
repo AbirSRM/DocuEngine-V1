@@ -1,22 +1,28 @@
-<div align="center">
-  <h1>🚀 DocuEngine V-1</h1>
-  <p><strong>A high-performance, lightweight Document AI & Information Extraction microservice designed for low-end hardware.</strong></p>
-</div>
+# DocuEngine V-1
 
-<hr>
+**Turns invoices in any of several languages into clean, validated data you can open in Excel.** No local GPU needed.
+
+[![tests](https://github.com/AbirSRM/DocuEngine-V1/actions/workflows/tests.yml/badge.svg)](https://github.com/AbirSRM/DocuEngine-V1/actions/workflows/tests.yml)
+
+![DocuEngine control panel](assets/screenshot.png)
+
+![How DocuEngine works](assets/architecture.png)
+
+---
 
 ## 📖 Overview
 
-**DocuEngine V-1** is a production-grade invoice extraction pipeline. It offloads heavy OCR and NLP tasks to the cloud (using the **Google Gemini API**), allowing you to process multi-lingual invoices (PDF, PNG, JPG) on low-end machines (like an i3 or Ryzen 3) with minimal RAM usage.
+**DocuEngine V-1** is an invoice extraction service. Text reading and field extraction run in the cloud through the **Google Gemini API**, so it can process invoices (PDF, PNG, JPG) on a low-end machine.
 
-The engine features a gorgeous React-based glassmorphism UI, a robust FastAPI asynchronous backend, and a Celery worker queue to ensure background processing is scalable and non-blocking. 
+A React frontend talks to a FastAPI backend, and a Celery worker does the slow AI work in the background so requests never block.
 
 ### ✨ Key Features
 - **Zero Local ML Dependencies:** Uses the Gemini API for extraction, meaning no massive PyTorch models or GPU requirements.
 - **Multi-Lingual Translation:** Dynamically translates extracted Japanese (and other) invoice data into English, Hindi, Spanish, French, or German.
-- **Structured Output:** Strictly validates AI output using **Pydantic** to guarantee clean, structured JSON.
+- **Validated Output:** Checks every AI result against a **Pydantic** schema, so incomplete or malformed data is rejected instead of returned.
+- **Japanese Invoice Support:** Converts era dates (令和5年10月1日 → 2023-10-01) and checks the format of invoice registration numbers.
 - **CSV & JSON Exports:** Instantly download extracted line items and totals as a CSV for Excel or JSON for developers.
-- **Enterprise Architecture:** Uses Celery for asynchronous background processing, Redis as a message broker, and MinIO for S3-compatible document storage.
+- **Background Processing:** Uses Celery for asynchronous background processing, Redis as a message broker, and MinIO for S3-compatible document storage.
 
 ---
 
@@ -147,9 +153,18 @@ Verify that Redis, MinIO, and FastAPI are running correctly.
 
 ---
 
+## 🧪 Tests
+The tests use a fake model, so they need no API key.
+```bash
+python -m pytest
+```
+
+## ⚠️ Limitations
+- Uploaded documents are sent to the Google Gemini API. Check that this is acceptable before processing confidential invoices.
+- Validation catches missing or malformed fields. It cannot catch a number the model misread, so review important totals.
+- The default MinIO credentials and open CORS settings are for local use. Change both before deploying publicly.
+
+---
+
 ## 🤝 Contributing
 Pull requests are welcome! If you find any issues with Pydantic validation or PDF rendering, please open an issue first to discuss what you would like to change.
-
-<div align="center">
-  <i>Built with ❤️ for rapid, low-end hardware deployment.</i>
-</div>
